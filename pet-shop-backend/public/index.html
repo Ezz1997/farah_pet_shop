@@ -99,7 +99,7 @@
           <button
             id="nav-admin"
             type="button"
-            class="nav-tab inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+            class="nav-tab hidden items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
           >
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span data-i18n="navAdmin">Admin</span>
@@ -2387,6 +2387,15 @@
         const navHome = document.getElementById("nav-home");
         const navItems = document.getElementById("nav-items");
         const navAdmin = document.getElementById("nav-admin");
+        navAdmin.classList.toggle("hidden", viewName !== "admin");
+        navAdmin.classList.toggle("inline-flex", viewName === "admin");
+        if (viewName !== "admin" && window.location.hash === "#admin") {
+          history.replaceState(
+            null,
+            "",
+            window.location.pathname + window.location.search,
+          );
+        }
         [
           { el: navHome, active: viewName === "home" },
           { el: navItems, active: viewName === "items" },
@@ -3702,7 +3711,15 @@
       renderItems();
       renderAdmin();
       renderBag();
-      setView("home");
+      const openFromHash = () => {
+        if (window.location.hash === "#admin") {
+          setView("admin");
+        } else {
+          setView("home");
+        }
+      };
+      window.addEventListener("hashchange", openFromHash);
+      openFromHash();
       if (window.lucide) lucide.createIcons();
       loadItemsFromApi();
     </script>

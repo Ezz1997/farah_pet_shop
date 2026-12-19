@@ -211,6 +211,34 @@
   ],
   "orders": [
     {
+      "id": "ORD-MXUWO6LC-CEBA",
+      "customerName": "sdfsdf",
+      "customerPhone": "12312312312123123",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 24,
+          "qty": 1,
+          "lineTotal": 24
+        },
+        {
+          "id": "dog-1",
+          "name": "Chicken & Brown Rice Kibble",
+          "price": 32,
+          "qty": 1,
+          "lineTotal": 32
+        }
+      ],
+      "total": 56,
+      "createdAt": "2026-12-19T21:04:48.480Z",
+      "updatedAt": "2026-12-19T21:04:48.480Z"
+    },
+    {
       "id": "ORD-MXUWINPR-9F8E",
       "customerName": "sdfsdf",
       "customerPhone": "12312312312",
