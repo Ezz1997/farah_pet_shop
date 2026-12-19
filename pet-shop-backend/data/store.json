@@ -211,6 +211,140 @@
   ],
   "orders": [
     {
+      "id": "ORD-MXUWINPR-9F8E",
+      "customerName": "sdfsdf",
+      "customerPhone": "12312312312",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 24,
+          "qty": 2,
+          "lineTotal": 48
+        },
+        {
+          "id": "cat-2",
+          "name": "Wool Felt Ball Trio",
+          "price": 9.5,
+          "qty": 1,
+          "lineTotal": 9.5
+        },
+        {
+          "id": "cat-3",
+          "name": "Wooden Feather Wand",
+          "price": 12,
+          "qty": 1,
+          "lineTotal": 12
+        }
+      ],
+      "total": 69.5,
+      "createdAt": "2026-12-19T21:00:30.736Z",
+      "updatedAt": "2026-12-19T21:00:30.736Z"
+    },
+    {
+      "id": "ORD-MXUVIO74-13A6",
+      "customerName": "werwe",
+      "customerPhone": "123123123",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-3",
+          "name": "Wooden Feather Wand",
+          "price": 12,
+          "qty": 1,
+          "lineTotal": 12
+        },
+        {
+          "id": "cat-4",
+          "name": "Clumping Tofu Cat Litter",
+          "price": 16,
+          "qty": 1,
+          "lineTotal": 16
+        },
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 25,
+          "qty": 1,
+          "lineTotal": 25
+        },
+        {
+          "id": "dog-3",
+          "name": "Matte Ceramic Food Bowl",
+          "price": 18.5,
+          "qty": 1,
+          "lineTotal": 18.5
+        }
+      ],
+      "total": 71.5,
+      "createdAt": "2026-12-19T20:32:31.744Z",
+      "updatedAt": "2026-12-19T20:32:31.744Z"
+    },
+    {
+      "id": "ORD-MXUVE43B-A91C",
+      "customerName": "sdfsdf",
+      "customerPhone": "12312312312",
+      "notes": "",
+      "paymentMethod": "card",
+      "status": "awaiting_payment",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-3",
+          "name": "Wooden Feather Wand",
+          "price": 12,
+          "qty": 1,
+          "lineTotal": 12
+        },
+        {
+          "id": "cat-4",
+          "name": "Clumping Tofu Cat Litter",
+          "price": 16,
+          "qty": 1,
+          "lineTotal": 16
+        }
+      ],
+      "total": 28,
+      "createdAt": "2026-12-19T20:28:59.063Z",
+      "updatedAt": "2026-12-19T20:28:59.063Z",
+      "paymentRef": "mock_d27d8d23e790"
+    },
+    {
+      "id": "ORD-MXUVDQK9-AD03",
+      "customerName": "sdfsdfsdf",
+      "customerPhone": "12312312312",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 24,
+          "qty": 1,
+          "lineTotal": 24
+        },
+        {
+          "id": "cat-2",
+          "name": "Wool Felt Ball Trio",
+          "price": 9.5,
+          "qty": 1,
+          "lineTotal": 9.5
+        }
+      ],
+      "total": 33.5,
+      "createdAt": "2026-12-19T20:28:41.529Z",
+      "updatedAt": "2026-12-19T20:28:41.529Z"
+    },
+    {
       "id": "ORD-MXUCMNGK-C833",
       "customerName": "sdfsdf",
       "customerPhone": "12312312312",
