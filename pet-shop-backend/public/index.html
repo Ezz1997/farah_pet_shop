@@ -362,6 +362,39 @@
           </div>
         </div>
 
+        <!-- Backend Connection & Owner Token Bar -->
+        <div id="admin-auth-bar" class="mt-5 p-4 rounded-2xl bg-white border border-[#E8E4DC] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 text-xs">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-[#A8A29E] shrink-0"></span>
+            <span id="api-status-text" class="text-[#57534E] font-medium">Checking backend connection...</span>
+          </div>
+          <form id="admin-token-form" class="flex flex-wrap items-center gap-2">
+            <input
+              id="admin-token-input"
+              type="password"
+              placeholder="Enter ADMIN_TOKEN from .env"
+              class="px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:outline-none text-xs w-56"
+            />
+            <button id="admin-token-save-btn" type="submit" class="px-3.5 py-1.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-xs font-medium">
+              Unlock
+            </button>
+            <button id="admin-token-clear-btn" type="button" class="hidden px-3 py-1.5 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] text-xs font-medium text-[#57534E]">
+              Lock
+            </button>
+          </form>
+        </div>
+
+        <!-- Admin Sub-Tabs -->
+        <div class="flex items-center gap-1.5 mt-5">
+          <button id="admin-tab-items" type="button" class="px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors">
+            Catalog Items
+          </button>
+          <button id="admin-tab-orders" type="button" class="px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors">
+            Orders
+          </button>
+        </div>
+
+        <div id="admin-items-panel">
         <!-- Quick Stats & Search -->
         <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
@@ -400,6 +433,29 @@
                 <!-- Populated by JS -->
               </tbody>
             </table>
+          </div>
+        </div>
+        </div>
+
+        <!-- Admin Orders Panel -->
+        <div id="admin-orders-panel" class="hidden pt-5">
+          <div class="bg-white rounded-2xl border border-[#E8E4DC] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-start border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E8E4DC] bg-[#FAF8F5] text-xs font-medium text-[#78716C]">
+                    <th class="py-3 px-4">Order</th>
+                    <th class="py-3 px-4">Customer</th>
+                    <th class="py-3 px-4 hidden md:table-cell">Items</th>
+                    <th class="py-3 px-4">Total</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-orders-body" class="divide-y divide-[#F0EDE6] text-sm">
+                  <tr><td colspan="5" class="py-10 text-center text-sm text-[#78716C]">Unlock with your ADMIN_TOKEN to view orders.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -468,7 +524,17 @@
             placeholder="Phone number for pickup alert"
             class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E8E4DC] focus:border-[#1C1917] focus:outline-none text-sm"
           />
-          <button type="submit" data-i18n="sendPickup" class="w-full py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium transition-colors">
+          <div class="grid grid-cols-2 gap-2 pt-0.5 text-xs font-medium">
+            <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-[#E8E4DC] cursor-pointer has-[:checked]:border-[#1C1917] has-[:checked]:bg-[#EFECE6]">
+              <input type="radio" name="payment-method" value="pickup" checked class="sr-only" />
+              <span data-i18n="payPickup">Pay at Pickup</span>
+            </label>
+            <label class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white border border-[#E8E4DC] cursor-pointer has-[:checked]:border-[#1C1917] has-[:checked]:bg-[#EFECE6]">
+              <input type="radio" name="payment-method" value="card" class="sr-only" />
+              <span data-i18n="payCard">Pay by Card</span>
+            </label>
+          </div>
+          <button id="reserve-submit-btn" type="submit" data-i18n="sendPickup" class="w-full py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium transition-colors">
             Send Pickup Request
           </button>
         </form>
@@ -876,6 +942,8 @@
         each: 'each',
         yourName: 'Your name',
         phonePlaceholder: 'Phone number for pickup alert',
+        payPickup: 'Pay at Pickup',
+        payCard: 'Pay by Card',
         sendPickup: 'Send Pickup Request',
         adminBadge: 'Owner Workspace',
         adminTitle: 'Manage Store Items',
@@ -988,6 +1056,8 @@
         each: 'للوحدة',
         yourName: 'الاسم الكامل',
         phonePlaceholder: 'رقم الهاتف لإشعار الاستلام',
+        payPickup: 'الدفع عند الاستلام',
+        payCard: 'الدفع بالبطاقة',
         sendPickup: 'إرسال طلب الاستلام',
         adminBadge: 'لوحة المالك',
         adminTitle: 'إدارة منتجات المتجر',
@@ -1100,6 +1170,8 @@
         each: 'ליחידה',
         yourName: 'השם שלך',
         phonePlaceholder: 'מספר טלפון לעדכון כשהזמנה מוכנה',
+        payPickup: 'תשלום באיסוף',
+        payCard: 'תשלום בכרטיס',
         sendPickup: 'שלח בקשת איסוף',
         adminBadge: 'אזור ניהול',
         adminTitle: 'ניהול מוצרי החנות',
@@ -1689,9 +1761,41 @@
       }
     });
 
-    document.getElementById('reserve-form').addEventListener('submit', (e) => {
+    document.getElementById('reserve-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('reserve-name').value.trim();
+      const phone = document.getElementById('reserve-phone').value.trim();
+      const methodEl = document.querySelector('input[name="payment-method"]:checked');
+      const paymentMethod = methodEl ? methodEl.value : 'pickup';
+
+      if (API.connected) {
+        try {
+          const resp = await apiFetch('/api/orders', {
+            method: 'POST',
+            body: JSON.stringify({
+              customerName: name,
+              customerPhone: phone,
+              paymentMethod,
+              items: state.bag.map((b) => ({ id: b.id, qty: b.qty }))
+            })
+          });
+          state.bag = [];
+          saveBag();
+          renderBag();
+          document.getElementById('reserve-form').reset();
+          document.getElementById('bag-overlay').classList.add('hidden');
+          if (resp.checkout && resp.checkout.checkoutUrl) {
+            showToast(`Order ${resp.order.id} created (mock card checkout ready)`);
+          } else {
+            showToast(`Order ${resp.order.id} sent for pickup`);
+          }
+          if (API.adminToken) loadOrdersFromApi();
+        } catch (err) {
+          showToast(err.message || 'Could not submit order');
+        }
+        return;
+      }
+
       state.bag = [];
       saveBag();
       renderBag();
@@ -1864,10 +1968,57 @@
       updateImagePreview('');
     });
 
-    document.getElementById('admin-item-form').addEventListener('submit', (e) => {
+    document.getElementById('admin-item-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('admin-field-id').value;
       const urlImg = document.getElementById('admin-field-image-url').value.trim();
+      const fileInput = document.getElementById('admin-field-image-file');
+      let imageValue = state.uploadedImageData || urlImg || '';
+
+      if (API.connected) {
+        if (!API.adminToken) {
+          showToast('Enter ADMIN_TOKEN above to save changes');
+          return;
+        }
+        try {
+          // Upload image file to backend /api/upload when a new file was selected
+          if (fileInput.files && fileInput.files[0]) {
+            const fd = new FormData();
+            fd.append('image', fileInput.files[0]);
+            const uploaded = await apiFetch('/api/upload', { method: 'POST', body: fd });
+            imageValue = uploaded.url;
+          }
+          const body = {
+            name: document.getElementById('admin-field-name').value.trim(),
+            price: parseFloat(document.getElementById('admin-field-price').value) || 0,
+            pet: document.getElementById('admin-field-pet').value,
+            type: document.getElementById('admin-field-type').value,
+            size: document.getElementById('admin-field-size').value.trim(),
+            image: imageValue,
+            short: document.getElementById('admin-field-short').value.trim(),
+            description: document.getElementById('admin-field-description').value.trim(),
+            inStock: document.getElementById('admin-field-instock').checked,
+            featured: document.getElementById('admin-field-featured').checked,
+            edited: true
+          };
+          if (id) {
+            const updated = await apiFetch(`/api/items/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+            const idx = ITEMS.findIndex((i) => i.id === id);
+            if (idx !== -1) ITEMS[idx] = updated;
+            showToast(t('toastUpdated')(updated.name));
+          } else {
+            const created = await apiFetch('/api/items', { method: 'POST', body: JSON.stringify(body) });
+            ITEMS.unshift(created);
+            showToast(t('toastCreated')(created.name));
+          }
+          document.getElementById('admin-modal').classList.add('hidden');
+          refreshAllViews();
+        } catch (err) {
+          showToast(err.message || 'Save failed');
+        }
+        return;
+      }
+
       const payload = {
         id: id || 'item-' + Date.now(),
         name: document.getElementById('admin-field-name').value.trim(),
@@ -1875,7 +2026,7 @@
         pet: document.getElementById('admin-field-pet').value,
         type: document.getElementById('admin-field-type').value,
         size: document.getElementById('admin-field-size').value.trim(),
-        image: state.uploadedImageData || urlImg || '',
+        image: imageValue,
         short: document.getElementById('admin-field-short').value.trim(),
         description: document.getElementById('admin-field-description').value.trim(),
         inStock: document.getElementById('admin-field-instock').checked,
@@ -1896,7 +2047,21 @@
       refreshAllViews();
     });
 
-    document.getElementById('admin-reset-catalog-btn').addEventListener('click', () => {
+    document.getElementById('admin-reset-catalog-btn').addEventListener('click', async () => {
+      if (API.connected) {
+        if (!API.adminToken) {
+          showToast('Enter ADMIN_TOKEN above to reset items');
+          return;
+        }
+        try {
+          await apiFetch('/api/admin/reset-items', { method: 'POST' });
+          await loadItemsFromApi();
+          showToast(t('toastReset'));
+        } catch (err) {
+          showToast(err.message || 'Reset failed');
+        }
+        return;
+      }
       ITEMS = DEFAULT_ITEMS.map((item) => ({ ...item, inStock: true, image: item.image || '' }));
       refreshAllViews();
       showToast(t('toastReset'));
@@ -1907,11 +2072,24 @@
       document.getElementById('delete-modal').classList.add('hidden');
     });
 
-    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
       if (!state.pendingDeleteId) return;
-      const target = ITEMS.find((i) => i.id === state.pendingDeleteId);
-      ITEMS = ITEMS.filter((i) => i.id !== state.pendingDeleteId);
-      state.bag = state.bag.filter((b) => b.id !== state.pendingDeleteId);
+      const targetId = state.pendingDeleteId;
+      const target = ITEMS.find((i) => i.id === targetId);
+      if (API.connected) {
+        if (!API.adminToken) {
+          showToast('Enter ADMIN_TOKEN above to remove items');
+          return;
+        }
+        try {
+          await apiFetch(`/api/items/${targetId}`, { method: 'DELETE' });
+        } catch (err) {
+          showToast(err.message || 'Delete failed');
+          return;
+        }
+      }
+      ITEMS = ITEMS.filter((i) => i.id !== targetId);
+      state.bag = state.bag.filter((b) => b.id !== targetId);
       saveBag();
       state.pendingDeleteId = null;
       document.getElementById('delete-modal').classList.add('hidden');
@@ -1938,9 +2116,22 @@
       if (stockBtn) {
         const target = ITEMS.find((i) => i.id === stockBtn.dataset.adminToggleStock);
         if (target) {
-          target.inStock = target.inStock === false;
-          refreshAllViews();
-          showToast(`${getItemText(target, 'name')}: ${target.inStock ? t('inStock') : t('outOfStock')}`);
+          const nextStock = target.inStock === false;
+          if (API.connected) {
+            if (!API.adminToken) { showToast('Enter ADMIN_TOKEN above to edit items'); return; }
+            apiFetch(`/api/items/${target.id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ inStock: nextStock })
+            }).then((updated) => {
+              target.inStock = updated.inStock;
+              refreshAllViews();
+              showToast(`${getItemText(target, 'name')}: ${target.inStock ? t('inStock') : t('outOfStock')}`);
+            }).catch((err) => showToast(err.message));
+          } else {
+            target.inStock = nextStock;
+            refreshAllViews();
+            showToast(`${getItemText(target, 'name')}: ${target.inStock ? t('inStock') : t('outOfStock')}`);
+          }
         }
         return;
       }
@@ -1948,9 +2139,22 @@
       if (featBtn) {
         const target = ITEMS.find((i) => i.id === featBtn.dataset.adminToggleFeatured);
         if (target) {
-          target.featured = !target.featured;
-          refreshAllViews();
-          showToast(target.featured ? t('toastFeaturedOn')(getItemText(target, 'name')) : t('toastFeaturedOff')(getItemText(target, 'name')));
+          const nextFeat = !target.featured;
+          if (API.connected) {
+            if (!API.adminToken) { showToast('Enter ADMIN_TOKEN above to edit items'); return; }
+            apiFetch(`/api/items/${target.id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ featured: nextFeat })
+            }).then((updated) => {
+              target.featured = updated.featured;
+              refreshAllViews();
+              showToast(target.featured ? t('toastFeaturedOn')(getItemText(target, 'name')) : t('toastFeaturedOff')(getItemText(target, 'name')));
+            }).catch((err) => showToast(err.message));
+          } else {
+            target.featured = nextFeat;
+            refreshAllViews();
+            showToast(target.featured ? t('toastFeaturedOn')(getItemText(target, 'name')) : t('toastFeaturedOff')(getItemText(target, 'name')));
+          }
         }
       }
     });
@@ -1969,6 +2173,187 @@
       });
     });
 
+
+    // ==================== LIVE BACKEND API INTEGRATION ====================
+    const API = {
+      connected: false,
+      adminToken: '',
+      currency: 'ILS'
+    };
+
+    try {
+      API.adminToken = sessionStorage.getItem('nook_paw_admin_token') || '';
+    } catch (e) {}
+
+    function setApiStatus(connected, message) {
+      API.connected = connected;
+      const dot = document.getElementById('api-status-dot');
+      const txt = document.getElementById('api-status-text');
+      if (dot) {
+        dot.classList.toggle('bg-[#22C55E]', connected);
+        dot.classList.toggle('bg-[#A8A29E]', !connected);
+      }
+      if (txt) txt.textContent = message;
+      syncAdminTokenUI();
+    }
+
+    function syncAdminTokenUI() {
+      const input = document.getElementById('admin-token-input');
+      const saveBtn = document.getElementById('admin-token-save-btn');
+      const clearBtn = document.getElementById('admin-token-clear-btn');
+      if (!input || !saveBtn || !clearBtn) return;
+      if (API.adminToken) {
+        input.value = '••••••••••••';
+        input.disabled = true;
+        saveBtn.classList.add('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        input.value = '';
+        input.disabled = false;
+        saveBtn.classList.remove('hidden');
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (API.adminToken) {
+        headers['x-admin-token'] = API.adminToken;
+      }
+      if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function loadItemsFromApi() {
+      try {
+        const health = await apiFetch('/api/health');
+        if (health && health.ok) {
+          API.currency = health.currency || 'ILS';
+          const catalog = await apiFetch('/api/items');
+          if (Array.isArray(catalog.items)) {
+            ITEMS = catalog.items;
+          }
+          setApiStatus(true, `Connected to Node.js backend (${health.paymentProvider} payments)`);
+          refreshAllViews();
+          if (API.adminToken) loadOrdersFromApi();
+          return true;
+        }
+      } catch (e) {
+        setApiStatus(false, 'Offline preview mode (using local browser storage)');
+      }
+      return false;
+    }
+
+    async function loadOrdersFromApi() {
+      const tbody = document.getElementById('admin-orders-body');
+      if (!tbody) return;
+      if (!API.connected) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-sm text-[#78716C]">Start the Node.js server to view orders.</td></tr>';
+        return;
+      }
+      if (!API.adminToken) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-sm text-[#78716C]">Enter your ADMIN_TOKEN above to unlock orders.</td></tr>';
+        return;
+      }
+      try {
+        const data = await apiFetch('/api/orders');
+        const orders = data.orders || [];
+        if (orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-sm text-[#78716C]">No orders yet.</td></tr>';
+          return;
+        }
+        const statuses = ['pending_pickup', 'awaiting_payment', 'paid', 'ready', 'completed', 'cancelled'];
+        tbody.innerHTML = orders.map((ord) => {
+          const summary = (ord.items || []).map((i) => `${i.qty}× ${i.name}`).join(', ');
+          const options = statuses.map((st) => `<option value="${st}" ${ord.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`).join('');
+          return `
+            <tr class="hover:bg-[#FAF8F5]/70">
+              <td class="py-3 px-4 font-mono text-xs text-[#1C1917]">${ord.id}</td>
+              <td class="py-3 px-4">
+                <p class="font-medium text-[#1C1917]">${ord.customerName}</p>
+                <p class="text-xs text-[#78716C]" dir="ltr">${ord.customerPhone}</p>
+              </td>
+              <td class="py-3 px-4 hidden md:table-cell text-xs text-[#57534E] max-w-xs truncate">${summary}</td>
+              <td class="py-3 px-4 font-medium text-[#1C1917]">${formatPrice(ord.total || 0)}</td>
+              <td class="py-3 px-4">
+                <select data-order-status="${ord.id}" class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E8E4DC] text-xs font-medium text-[#1C1917]">
+                  ${options}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-[#991B1B]">${err.message}</td></tr>`;
+      }
+    }
+
+    // Wire Admin Token Form
+    document.getElementById('admin-token-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = document.getElementById('admin-token-input').value.trim();
+      if (!token) return;
+      API.adminToken = token;
+      try {
+        await apiFetch('/api/orders');
+        try { sessionStorage.setItem('nook_paw_admin_token', token); } catch (err) {}
+        syncAdminTokenUI();
+        showToast('Admin unlocked');
+        loadOrdersFromApi();
+      } catch (err) {
+        API.adminToken = '';
+        syncAdminTokenUI();
+        showToast(err.message || 'Invalid admin token');
+      }
+    });
+
+    document.getElementById('admin-token-clear-btn').addEventListener('click', () => {
+      API.adminToken = '';
+      try { sessionStorage.removeItem('nook_paw_admin_token'); } catch (err) {}
+      syncAdminTokenUI();
+      loadOrdersFromApi();
+      showToast('Admin locked');
+    });
+
+    // Wire Admin sub-tabs (Items | Orders)
+    document.getElementById('admin-tab-items').addEventListener('click', () => {
+      document.getElementById('admin-items-panel').classList.remove('hidden');
+      document.getElementById('admin-orders-panel').classList.add('hidden');
+      document.getElementById('admin-tab-items').className = 'px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors';
+      document.getElementById('admin-tab-orders').className = 'px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors';
+    });
+
+    document.getElementById('admin-tab-orders').addEventListener('click', () => {
+      document.getElementById('admin-items-panel').classList.add('hidden');
+      document.getElementById('admin-orders-panel').classList.remove('hidden');
+      document.getElementById('admin-tab-orders').className = 'px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors';
+      document.getElementById('admin-tab-items').className = 'px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors';
+      loadOrdersFromApi();
+    });
+
+    document.addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-order-status]');
+      if (!sel || !API.connected) return;
+      try {
+        await apiFetch(`/api/orders/${sel.dataset.orderStatus}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: sel.value })
+        });
+        showToast(`Order ${sel.dataset.orderStatus} → ${sel.value.replace('_', ' ')}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
     // Initialize
     applyStaticTranslations();
     renderFeatured();
@@ -1977,6 +2362,7 @@
     renderBag();
     setView('home');
     if (window.lucide) lucide.createIcons();
+    loadItemsFromApi();
   </script>
 </body>
 </html>
