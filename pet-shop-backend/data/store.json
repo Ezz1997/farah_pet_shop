@@ -1,0 +1,257 @@
+{
+  "items": [
+    {
+      "id": "cat-1",
+      "image": "",
+      "name": "Salmon & Oat Dry Cat Food",
+      "pet": "Cats",
+      "type": "Food",
+      "price": 24,
+      "size": "2 kg bag",
+      "featured": true,
+      "short": "Gentle daily kibble with wild salmon and whole oats.",
+      "description": "Balanced everyday nutrition for indoor and outdoor adult cats. Rich in omega-3 fatty acids with no artificial fillers.",
+      "inStock": true
+    },
+    {
+      "id": "cat-2",
+      "image": "",
+      "name": "Wool Felt Ball Trio",
+      "pet": "Cats",
+      "type": "Toys",
+      "price": 9.5,
+      "size": "Set of 3",
+      "featured": false,
+      "short": "Soft 100% natural wool balls for quiet indoor play.",
+      "description": "Lightweight, hand-felted wool balls that bounce softly on hardwood floors without making noise at night.",
+      "inStock": true
+    },
+    {
+      "id": "cat-3",
+      "image": "",
+      "name": "Wooden Feather Wand",
+      "pet": "Cats",
+      "type": "Toys",
+      "price": 12,
+      "size": "45 cm rod",
+      "featured": false,
+      "short": "Beechwood handle with replaceable natural feather lure.",
+      "description": "Interactive teaser wand crafted with a smooth beechwood handle and durable cotton cord.",
+      "inStock": true
+    },
+    {
+      "id": "cat-4",
+      "image": "",
+      "name": "Clumping Tofu Cat Litter",
+      "pet": "Cats",
+      "type": "Essentials",
+      "price": 16,
+      "size": "6 L pack",
+      "featured": false,
+      "short": "Low-dust, unscented plant-based litter with fast clumping.",
+      "description": "Made from natural pea fiber, gentle on paws, low-tracking, and controls odors cleanly without synthetic scents.",
+      "inStock": true
+    },
+    {
+      "id": "dog-1",
+      "image": "",
+      "name": "Chicken & Brown Rice Kibble",
+      "pet": "Dogs",
+      "type": "Food",
+      "price": 32,
+      "size": "4 kg bag",
+      "featured": true,
+      "short": "Wholesome daily recipe for small and medium dogs.",
+      "description": "Slow-cooked chicken protein paired with brown rice, pumpkin, and essential vitamins for steady energy.",
+      "inStock": true
+    },
+    {
+      "id": "dog-2",
+      "image": "",
+      "name": "Braided Cotton Rope Toy",
+      "pet": "Dogs",
+      "type": "Toys",
+      "price": 11,
+      "size": "30 cm",
+      "featured": false,
+      "short": "Sturdy knotted tug rope made from unbleached cotton.",
+      "description": "Great for interactive tug-of-war and gentle chewing. Machine-washable and free from plastic squeakers.",
+      "inStock": true
+    },
+    {
+      "id": "dog-3",
+      "image": "",
+      "name": "Matte Ceramic Food Bowl",
+      "pet": "Dogs",
+      "type": "Essentials",
+      "price": 18.5,
+      "size": "900 ml",
+      "featured": false,
+      "short": "Heavyweight stoneware bowl that stays put during meals.",
+      "description": "Dishwasher-safe, lead-free stoneware with a clean matte glaze and wide base to prevent tipping.",
+      "inStock": true
+    },
+    {
+      "id": "dog-4",
+      "image": "",
+      "name": "Freeze-Dried Beef Bites",
+      "pet": "Dogs",
+      "type": "Food",
+      "price": 13,
+      "size": "150 g pouch",
+      "featured": false,
+      "short": "Single-ingredient training treats with high palatability.",
+      "description": "100% pure beef liver freeze-dried in small cubes—easy to pocket on daily walks.",
+      "inStock": true
+    },
+    {
+      "id": "bird-1",
+      "image": "",
+      "name": "Parakeet & Finch Seed Mix",
+      "pet": "Birds",
+      "type": "Food",
+      "price": 10.5,
+      "size": "1.2 kg bag",
+      "featured": true,
+      "short": "Clean blend of millet, canary seed, and hulled oats.",
+      "description": "Triple-sieved for minimal dust, formulated to keep small companion birds active and bright-feathered.",
+      "inStock": true
+    },
+    {
+      "id": "bird-2",
+      "image": "",
+      "name": "Natural Applewood Perch",
+      "pet": "Birds",
+      "type": "Essentials",
+      "price": 14,
+      "size": "25 cm",
+      "featured": false,
+      "short": "Varied-diameter branch perch for healthy foot grip.",
+      "description": "Untreated natural wood branch with stainless steel wing-nut hardware that fits standard wire cages.",
+      "inStock": true
+    },
+    {
+      "id": "bird-3",
+      "image": "",
+      "name": "Foraging Wood & Vine Bell",
+      "pet": "Birds",
+      "type": "Toys",
+      "price": 8.5,
+      "size": "18 cm",
+      "featured": false,
+      "short": "Chewable seagrass and soft wood hanging toy.",
+      "description": "Encourages natural beak exercise and curiosity with safe, dye-free materials.",
+      "inStock": true
+    },
+    {
+      "id": "bird-4",
+      "image": "",
+      "name": "Ceramic Cage Seed Cup",
+      "pet": "Birds",
+      "type": "Essentials",
+      "price": 9,
+      "size": "120 ml",
+      "featured": false,
+      "short": "Smooth glazed cup that resists tipping and cleans easily.",
+      "description": "Weighted ceramic dish with clip-on wire holder for seed, pellets, or fresh water.",
+      "inStock": true
+    },
+    {
+      "id": "fish-1",
+      "image": "",
+      "name": "Tropical Micro Flakes",
+      "pet": "Fish",
+      "type": "Food",
+      "price": 8,
+      "size": "60 g jar",
+      "featured": true,
+      "short": "Slow-sinking flakes for tetras, guppies, and rasboras.",
+      "description": "Clean-water formula with spirulina and shrimp meal that won’t cloud your aquarium.",
+      "inStock": true
+    },
+    {
+      "id": "fish-2",
+      "image": "",
+      "name": "Quiet Sponge Bio-Filter",
+      "pet": "Fish",
+      "type": "Essentials",
+      "price": 15,
+      "size": "Up to 40 L",
+      "featured": false,
+      "short": "Gentle air-driven filtration safe for small fish and shrimp.",
+      "description": "Fine-pore sponge traps debris while supporting beneficial bacteria without strong currents.",
+      "inStock": true
+    },
+    {
+      "id": "fish-3",
+      "image": "",
+      "name": "Anubias on Driftwood",
+      "pet": "Fish",
+      "type": "Essentials",
+      "price": 19,
+      "size": "12–15 cm",
+      "featured": false,
+      "short": "Hardy live aquatic plant anchored to natural wood.",
+      "description": "Low-light, beginner-friendly live plant that adds natural shelter and helps keep tank water balanced.",
+      "inStock": true
+    },
+    {
+      "id": "fish-4",
+      "image": "",
+      "name": "Sinking Algae Wafers",
+      "pet": "Fish",
+      "type": "Food",
+      "price": 9.5,
+      "size": "80 g pouch",
+      "featured": false,
+      "short": "Plant-rich discs for bottom feeders and snails.",
+      "description": "Hold their shape in water for grazing plecos, corydoras, and freshwater shrimp.",
+      "inStock": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-MXUBPD0Q-5478",
+      "customerName": "werwe",
+      "customerPhone": "erwerwr",
+      "notes": "",
+      "paymentMethod": "card",
+      "status": "awaiting_payment",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "bird-1",
+          "name": "Parakeet & Finch Seed Mix",
+          "price": 10.5,
+          "qty": 1,
+          "lineTotal": 10.5
+        }
+      ],
+      "total": 10.5,
+      "createdAt": "2026-12-19T11:17:51.530Z",
+      "updatedAt": "2026-12-19T11:17:51.530Z",
+      "paymentRef": "mock_fab641685c21"
+    },
+    {
+      "id": "ORD-MXUBOYBQ-C870",
+      "customerName": "sdfsdf",
+      "customerPhone": "123123123",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 24,
+          "qty": 3,
+          "lineTotal": 72
+        }
+      ],
+      "total": 72,
+      "createdAt": "2026-12-19T11:17:32.487Z",
+      "updatedAt": "2026-12-19T11:17:32.487Z"
+    }
+  ]
+}
