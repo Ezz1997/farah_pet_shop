@@ -211,6 +211,41 @@
   ],
   "orders": [
     {
+      "id": "ORD-MXUCMNGK-C833",
+      "customerName": "sdfsdf",
+      "customerPhone": "12312312312",
+      "notes": "",
+      "paymentMethod": "pickup",
+      "status": "pending_pickup",
+      "currency": "ILS",
+      "items": [
+        {
+          "id": "dog-3",
+          "name": "Matte Ceramic Food Bowl",
+          "price": 18.5,
+          "qty": 1,
+          "lineTotal": 18.5
+        },
+        {
+          "id": "dog-2",
+          "name": "Braided Cotton Rope Toy",
+          "price": 11,
+          "qty": 1,
+          "lineTotal": 11
+        },
+        {
+          "id": "cat-1",
+          "name": "Salmon & Oat Dry Cat Food",
+          "price": 24,
+          "qty": 1,
+          "lineTotal": 24
+        }
+      ],
+      "total": 53.5,
+      "createdAt": "2026-12-19T11:43:44.709Z",
+      "updatedAt": "2026-12-19T11:43:44.709Z"
+    },
+    {
       "id": "ORD-MXUBPD0Q-5478",
       "customerName": "werwe",
       "customerPhone": "erwerwr",
