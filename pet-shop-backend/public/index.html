@@ -6,6 +6,7 @@
     <title>Nook &amp; Paw — Neighborhood Pet Shop</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -764,6 +765,13 @@
             >
               Orders
             </button>
+            <button
+              id="admin-tab-qr"
+              type="button"
+              class="px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors"
+            >
+              QR Code
+            </button>
           </div>
 
           <div id="admin-items-panel">
@@ -884,6 +892,66 @@
                     </tr>
                   </tbody>
                 </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Store QR Code Panel -->
+          <div id="admin-qr-panel" class="hidden pt-5">
+            <div
+              class="bg-white rounded-2xl border border-[#E8E4DC] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center"
+            >
+              <div class="md:col-span-7 space-y-4">
+                <h2 class="text-lg font-semibold text-[#1C1917]">
+                  Store QR Code
+                </h2>
+                <p class="text-sm text-[#57534E] leading-relaxed">
+                  Print this QR code for the shop counter, bags, receipts, or
+                  storefront window. Customers scan it with their phone camera
+                  to open the store immediately.
+                </p>
+                <div class="space-y-2">
+                  <label
+                    for="qr-url-input"
+                    class="block text-xs font-medium text-[#57534E]"
+                    >Website URL</label
+                  >
+                  <div class="flex flex-wrap gap-2">
+                    <input
+                      id="qr-url-input"
+                      type="url"
+                      placeholder="https://farahpets.co.il"
+                      class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
+                      dir="ltr"
+                    />
+                    <button
+                      id="qr-generate-btn"
+                      type="button"
+                      class="px-4 py-2 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium"
+                    >
+                      Update
+                    </button>
+                  </div>
+                </div>
+                <button
+                  id="qr-download-btn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] text-sm font-medium text-[#1C1917]"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  Download PNG
+                </button>
+              </div>
+              <div class="md:col-span-5 flex flex-col items-center">
+                <div
+                  id="qr-canvas-box"
+                  class="p-4 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm inline-flex items-center justify-center min-w-[216px] min-h-[216px]"
+                ></div>
+                <p
+                  id="qr-url-preview"
+                  class="text-xs text-[#78716C] mt-3 break-all text-center"
+                  dir="ltr"
+                ></p>
               </div>
             </div>
           </div>
@@ -1304,6 +1372,18 @@
             Remove
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- ==================== ORDER CONFIRMATION / DEMO CHECKOUT MODAL ==================== -->
+    <div
+      id="order-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+    >
+      <div
+        class="bg-white rounded-2xl border border-[#E8E4DC] max-w-sm w-full p-6 shadow-xl space-y-4"
+      >
+        <div id="order-modal-content" class="space-y-4"></div>
       </div>
     </div>
 
@@ -2726,12 +2806,12 @@
               renderBag();
               document.getElementById("reserve-form").reset();
               document.getElementById("bag-overlay").classList.add("hidden");
-              if (resp.checkout && resp.checkout.checkoutUrl) {
-                showToast(
-                  `Order ${resp.order.id} created (mock card checkout ready)`,
-                );
+              if (resp.checkout && resp.checkout.provider === "mock") {
+                openOrderModal(resp.order, true);
+              } else if (resp.checkout && resp.checkout.checkoutUrl) {
+                window.location.href = resp.checkout.checkoutUrl;
               } else {
-                showToast(`Order ${resp.order.id} sent for pickup`);
+                openOrderModal(resp.order, false);
               }
               if (API.adminToken) loadOrdersFromApi();
             } catch (err) {
@@ -3420,33 +3500,185 @@
           showToast("Admin locked");
         });
 
-      // Wire Admin sub-tabs (Items | Orders)
+      // Wire Admin sub-tabs (Items | Orders | QR Code)
+      function setAdminSubTab(tab) {
+        const panels = {
+          items: document.getElementById("admin-items-panel"),
+          orders: document.getElementById("admin-orders-panel"),
+          qr: document.getElementById("admin-qr-panel"),
+        };
+        const btns = {
+          items: document.getElementById("admin-tab-items"),
+          orders: document.getElementById("admin-tab-orders"),
+          qr: document.getElementById("admin-tab-qr"),
+        };
+        Object.keys(panels).forEach((k) => {
+          panels[k].classList.toggle("hidden", k !== tab);
+          btns[k].className =
+            k === tab
+              ? "px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors"
+              : "px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors";
+        });
+        if (tab === "orders") loadOrdersFromApi();
+        if (tab === "qr") renderStoreQr();
+      }
+
       document
         .getElementById("admin-tab-items")
+        .addEventListener("click", () => setAdminSubTab("items"));
+      document
+        .getElementById("admin-tab-orders")
+        .addEventListener("click", () => setAdminSubTab("orders"));
+      document
+        .getElementById("admin-tab-qr")
+        .addEventListener("click", () => setAdminSubTab("qr"));
+
+      function renderStoreQr(customUrl) {
+        const input = document.getElementById("qr-url-input");
+        const box = document.getElementById("qr-canvas-box");
+        const preview = document.getElementById("qr-url-preview");
+        if (!input || !box || !preview) return;
+        const defaultUrl =
+          window.location.origin && window.location.origin !== "null"
+            ? window.location.origin
+            : "https://farahpets.co.il";
+        const targetUrl = customUrl || input.value.trim() || defaultUrl;
+        input.value = targetUrl;
+        preview.textContent = targetUrl;
+        box.innerHTML = "";
+        if (window.QRCode) {
+          new QRCode(box, {
+            text: targetUrl,
+            width: 184,
+            height: 184,
+            colorDark: "#1C1917",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.H,
+          });
+        } else {
+          box.innerHTML =
+            '<p class="text-xs text-[#78716C] text-center">QR library offline</p>';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document
+        .getElementById("qr-generate-btn")
         .addEventListener("click", () => {
-          document
-            .getElementById("admin-items-panel")
-            .classList.remove("hidden");
-          document.getElementById("admin-orders-panel").classList.add("hidden");
-          document.getElementById("admin-tab-items").className =
-            "px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors";
-          document.getElementById("admin-tab-orders").className =
-            "px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors";
+          renderStoreQr(document.getElementById("qr-url-input").value.trim());
         });
 
       document
-        .getElementById("admin-tab-orders")
+        .getElementById("qr-download-btn")
         .addEventListener("click", () => {
-          document.getElementById("admin-items-panel").classList.add("hidden");
-          document
-            .getElementById("admin-orders-panel")
-            .classList.remove("hidden");
-          document.getElementById("admin-tab-orders").className =
-            "px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors";
-          document.getElementById("admin-tab-items").className =
-            "px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors";
-          loadOrdersFromApi();
+          const box = document.getElementById("qr-canvas-box");
+          const canvas = box.querySelector("canvas");
+          const img = box.querySelector("img");
+          const dataUrl = canvas
+            ? canvas.toDataURL("image/png")
+            : img
+              ? img.src
+              : "";
+          if (!dataUrl) {
+            showToast("Generate the QR code first");
+            return;
+          }
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = "store-qr-code.png";
+          a.click();
         });
+
+      function openOrderModal(order, isMockCard) {
+        const modal = document.getElementById("order-modal");
+        const content = document.getElementById("order-modal-content");
+        if (!modal || !content) return;
+        if (isMockCard) {
+          content.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#1C1917]">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-semibold text-[#1C1917]">Demo Card Checkout</h3>
+              <p class="text-xs text-[#78716C]">Order ${order.id}</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] flex items-center justify-between text-sm">
+            <span class="text-[#57534E]">Total due</span>
+            <span class="font-semibold text-[#1C1917]">${formatPrice(order.total)}</span>
+          </div>
+          <p class="text-xs text-[#78716C] leading-relaxed">
+            Test mode is active. Simulate a gateway payment below to watch the order update live in <strong>Admin → Orders</strong>.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="mock-pay-fail-btn" type="button" class="py-2.5 rounded-full border border-[#E8E4DC] hover:border-[#991B1B] text-sm font-medium text-[#57534E] hover:text-[#991B1B]">
+              Simulate Fail
+            </button>
+            <button id="mock-pay-ok-btn" type="button" class="py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium">
+              Pay ${formatPrice(order.total)}
+            </button>
+          </div>
+        `;
+          modal.classList.remove("hidden");
+          document
+            .getElementById("mock-pay-ok-btn")
+            .addEventListener("click", async () => {
+              try {
+                await apiFetch("/api/payments/mock-confirm", {
+                  method: "POST",
+                  body: JSON.stringify({ orderId: order.id, outcome: "paid" }),
+                });
+                openOrderModal({ ...order, status: "paid" }, false);
+                if (API.adminToken) loadOrdersFromApi();
+              } catch (err) {
+                showToast(err.message);
+              }
+            });
+          document
+            .getElementById("mock-pay-fail-btn")
+            .addEventListener("click", async () => {
+              try {
+                await apiFetch("/api/payments/mock-confirm", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    orderId: order.id,
+                    outcome: "failed",
+                  }),
+                });
+                modal.classList.add("hidden");
+                showToast(`Payment failed for ${order.id}`);
+                if (API.adminToken) loadOrdersFromApi();
+              } catch (err) {
+                showToast(err.message);
+              }
+            });
+        } else {
+          const isPaid = order.status === "paid";
+          content.innerHTML = `
+          <div class="text-center space-y-2 py-2">
+            <div class="w-12 h-12 rounded-full bg-[#EBF2EE] text-[#3A6351] mx-auto flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-[#1C1917]">${isPaid ? "Payment Confirmed" : "Order Received"}</h3>
+            <p class="text-xs font-mono text-[#78716C]">${order.id}</p>
+            <p class="text-sm text-[#57534E] pt-1">
+              ${isPaid ? `Paid ${formatPrice(order.total)}. The shop will prepare your items shortly.` : `Estimated total ${formatPrice(order.total)}. Pay when you pick up in-store.`}
+            </p>
+          </div>
+          <button id="order-modal-close-btn" type="button" class="w-full py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium">
+            Done
+          </button>
+        `;
+          modal.classList.remove("hidden");
+          document
+            .getElementById("order-modal-close-btn")
+            .addEventListener("click", () => {
+              modal.classList.add("hidden");
+            });
+        }
+        if (window.lucide) lucide.createIcons();
+      }
 
       document.addEventListener("change", async (e) => {
         const sel = e.target.closest("[data-order-status]");
