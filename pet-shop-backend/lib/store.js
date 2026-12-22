@@ -1,9 +1,14 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const STORE_PATH = path.join(DATA_DIR, 'store.json');
-const SEED_PATH = path.join(DATA_DIR, 'seed.json');
+// When STORAGE_DIR is set (e.g. /var/data on Render persistent disk),
+// store.json lives on the persistent disk while seed.json stays in the repo.
+const STORAGE_ROOT = process.env.STORAGE_DIR
+  ? path.resolve(process.env.STORAGE_DIR)
+  : path.join(__dirname, "..");
+const DATA_DIR = path.join(STORAGE_ROOT, "data");
+const STORE_PATH = path.join(DATA_DIR, "store.json");
+const SEED_PATH = path.join(__dirname, "..", "data", "seed.json");
 
 function ensureStore() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -11,7 +16,7 @@ function ensureStore() {
   }
   if (!fs.existsSync(STORE_PATH)) {
     const seedItems = fs.existsSync(SEED_PATH)
-      ? JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'))
+      ? JSON.parse(fs.readFileSync(SEED_PATH, "utf8"))
       : [];
     writeStore({ items: seedItems, orders: [] });
   }
@@ -19,7 +24,7 @@ function ensureStore() {
 
 function readStore() {
   ensureStore();
-  const raw = fs.readFileSync(STORE_PATH, 'utf8');
+  const raw = fs.readFileSync(STORE_PATH, "utf8");
   return JSON.parse(raw);
 }
 
@@ -29,7 +34,7 @@ function writeStore(data) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   const tmpPath = `${STORE_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf8");
   fs.renameSync(tmpPath, STORE_PATH);
 }
 
@@ -37,5 +42,5 @@ module.exports = {
   readStore,
   writeStore,
   STORE_PATH,
-  SEED_PATH
+  SEED_PATH,
 };

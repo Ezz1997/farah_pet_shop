@@ -19,7 +19,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "change-me-to-a-strong-secret";
 const STORE_CURRENCY = process.env.STORE_CURRENCY || "ILS";
 
-const UPLOADS_DIR = path.join(__dirname, "uploads");
+const STORAGE_ROOT = process.env.STORAGE_DIR
+  ? path.resolve(process.env.STORAGE_DIR)
+  : __dirname;
+const UPLOADS_DIR = path.join(STORAGE_ROOT, "uploads");
 const PUBLIC_DIR = path.join(__dirname, "public");
 
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -27,18 +30,23 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 }
 
 // Middleware
+const normalizeOrigin = (url) =>
+  String(url || "")
+    .trim()
+    .replace(/\/+$/, "");
 const allowedOrigins = (process.env.BASE_URL || "")
   .split(",")
-  .map((o) => o.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
 app.use(
   cors({
     origin: allowedOrigins.length
       ? (origin, cb) => {
+          const cleanOrigin = normalizeOrigin(origin);
           if (
-            !origin ||
-            allowedOrigins.includes(origin) ||
-            origin.includes("localhost")
+            !cleanOrigin ||
+            allowedOrigins.includes(cleanOrigin) ||
+            cleanOrigin.includes("localhost")
           ) {
             return cb(null, true);
           }
