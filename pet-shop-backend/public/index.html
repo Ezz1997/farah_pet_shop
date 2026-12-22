@@ -1125,6 +1125,42 @@
         <form id="admin-item-form" class="space-y-4">
           <input id="admin-field-id" type="hidden" />
 
+          <!-- Item Language Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <div
+              id="admin-lang-tabs"
+              class="inline-flex items-center p-0.5 rounded-full bg-[#EFECE6] border border-[#E8E4DC]"
+              role="group"
+              aria-label="Item language"
+            >
+              <button
+                type="button"
+                data-admin-lang="en"
+                class="admin-lang-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#1C1917] text-white transition-colors"
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                data-admin-lang="ar"
+                class="admin-lang-btn px-3 py-1 rounded-full text-xs font-semibold text-[#57534E] hover:text-[#1C1917] transition-colors"
+              >
+                ع
+              </button>
+              <button
+                type="button"
+                data-admin-lang="he"
+                class="admin-lang-btn px-3 py-1 rounded-full text-xs font-semibold text-[#57534E] hover:text-[#1C1917] transition-colors"
+              >
+                עב
+              </button>
+            </div>
+            <span class="text-[11px] text-[#78716C]"
+              >Fill at least one language — empty tabs fall back
+              automatically.</span
+            >
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label
@@ -1136,7 +1172,6 @@
               <input
                 id="admin-field-name"
                 type="text"
-                required
                 placeholder="e.g. Organic Catnip Mouse"
                 class="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
               />
@@ -1206,7 +1241,6 @@
               <input
                 id="admin-field-size"
                 type="text"
-                required
                 placeholder="e.g. 2 kg bag"
                 class="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
               />
@@ -1266,7 +1300,6 @@
             <input
               id="admin-field-short"
               type="text"
-              required
               placeholder="Brief 1-line summary shown on product cards"
               class="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
             />
@@ -1282,7 +1315,6 @@
             <textarea
               id="admin-field-description"
               rows="3"
-              required
               placeholder="Details shown when a customer clicks the item..."
               class="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
             ></textarea>
@@ -2275,9 +2307,26 @@
       }
 
       function getItemText(item, field) {
-        if (state.lang === "en" || item.edited) return item[field] || "";
-        const tr = ITEM_I18N[item.id] && ITEM_I18N[item.id][state.lang];
-        return tr && tr[field] ? tr[field] : item[field] || "";
+        if (
+          item.translations &&
+          item.translations[state.lang] &&
+          item.translations[state.lang][field]
+        ) {
+          return item.translations[state.lang][field];
+        }
+        if (!item.edited && state.lang !== "en") {
+          const tr = ITEM_I18N[item.id] && ITEM_I18N[item.id][state.lang];
+          if (tr && tr[field]) return tr[field];
+        }
+        if (item[field]) return item[field];
+        if (item.translations) {
+          for (const lang of ["en", "ar", "he"]) {
+            if (item.translations[lang] && item.translations[lang][field]) {
+              return item.translations[lang][field];
+            }
+          }
+        }
+        return "";
       }
 
       function applyStaticTranslations() {
@@ -2930,15 +2979,89 @@
         }
       }
 
+      let activeAdminLang = "en";
+      let adminFormDraft = {
+        en: { name: "", size: "", short: "", description: "" },
+        ar: { name: "", size: "", short: "", description: "" },
+        he: { name: "", size: "", short: "", description: "" },
+      };
+
+      function saveCurrentAdminLangDraft() {
+        adminFormDraft[activeAdminLang] = {
+          name: document.getElementById("admin-field-name").value.trim(),
+          size: document.getElementById("admin-field-size").value.trim(),
+          short: document.getElementById("admin-field-short").value.trim(),
+          description: document
+            .getElementById("admin-field-description")
+            .value.trim(),
+        };
+      }
+
+      function applyAdminLangTab(lang, saveFirst = true) {
+        if (saveFirst) saveCurrentAdminLangDraft();
+        activeAdminLang = lang;
+        const isRtl = lang === "ar" || lang === "he";
+        const d = adminFormDraft[lang] || {
+          name: "",
+          size: "",
+          short: "",
+          description: "",
+        };
+        const fieldMap = [
+          ["admin-field-name", d.name],
+          ["admin-field-size", d.size],
+          ["admin-field-short", d.short],
+          ["admin-field-description", d.description],
+        ];
+        fieldMap.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = val || "";
+          el.dir = isRtl ? "rtl" : "ltr";
+        });
+        document.querySelectorAll(".admin-lang-btn").forEach((btn) => {
+          const active = btn.dataset.adminLang === lang;
+          btn.classList.toggle("bg-[#1C1917]", active);
+          btn.classList.toggle("text-white", active);
+          btn.classList.toggle("text-[#57534E]", !active);
+        });
+      }
+
+      document.querySelectorAll(".admin-lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyAdminLangTab(btn.dataset.adminLang, true);
+        });
+      });
+
+      function buildTranslationsPayload() {
+        saveCurrentAdminLangDraft();
+        const out = {};
+        for (const lang of ["en", "ar", "he"]) {
+          const src = adminFormDraft[lang] || {};
+          const cleaned = {};
+          for (const f of ["name", "size", "short", "description"]) {
+            if (src[f] && src[f].trim()) cleaned[f] = src[f].trim();
+          }
+          if (Object.keys(cleaned).length) out[lang] = cleaned;
+        }
+        return out;
+      }
+
+      function pickFallbackText(translations, field) {
+        for (const lang of ["en", "ar", "he"]) {
+          if (translations[lang] && translations[lang][field]) {
+            return translations[lang][field];
+          }
+        }
+        return "";
+      }
+
       function openAdminModal(itemId = null) {
         const item = itemId ? ITEMS.find((i) => i.id === itemId) : null;
         document.getElementById("admin-modal-title").textContent = item
           ? t("editItem")
           : t("addNewItem");
         document.getElementById("admin-field-id").value = item ? item.id : "";
-        document.getElementById("admin-field-name").value = item
-          ? item.name
-          : "";
         document.getElementById("admin-field-price").value = item
           ? item.price.toFixed(2)
           : "";
@@ -2948,15 +3071,105 @@
         document.getElementById("admin-field-type").value = item
           ? item.type
           : "Food";
-        document.getElementById("admin-field-size").value = item
-          ? item.size
-          : "";
-        document.getElementById("admin-field-short").value = item
-          ? item.short
-          : "";
-        document.getElementById("admin-field-description").value = item
-          ? item.description
-          : "";
+
+        const builtIn = item && ITEM_I18N[item.id] ? ITEM_I18N[item.id] : {};
+        adminFormDraft = {
+          en: {
+            name:
+              (item &&
+                item.translations &&
+                item.translations.en &&
+                item.translations.en.name) ||
+              (item ? item.name : ""),
+            size:
+              (item &&
+                item.translations &&
+                item.translations.en &&
+                item.translations.en.size) ||
+              (item ? item.size : ""),
+            short:
+              (item &&
+                item.translations &&
+                item.translations.en &&
+                item.translations.en.short) ||
+              (item ? item.short : ""),
+            description:
+              (item &&
+                item.translations &&
+                item.translations.en &&
+                item.translations.en.description) ||
+              (item ? item.description : ""),
+          },
+          ar: {
+            name:
+              (item &&
+                item.translations &&
+                item.translations.ar &&
+                item.translations.ar.name) ||
+              (!item || !item.edited
+                ? (builtIn.ar && builtIn.ar.name) || ""
+                : ""),
+            size:
+              (item &&
+                item.translations &&
+                item.translations.ar &&
+                item.translations.ar.size) ||
+              (!item || !item.edited
+                ? (builtIn.ar && builtIn.ar.size) || ""
+                : ""),
+            short:
+              (item &&
+                item.translations &&
+                item.translations.ar &&
+                item.translations.ar.short) ||
+              (!item || !item.edited
+                ? (builtIn.ar && builtIn.ar.short) || ""
+                : ""),
+            description:
+              (item &&
+                item.translations &&
+                item.translations.ar &&
+                item.translations.ar.description) ||
+              (!item || !item.edited
+                ? (builtIn.ar && builtIn.ar.description) || ""
+                : ""),
+          },
+          he: {
+            name:
+              (item &&
+                item.translations &&
+                item.translations.he &&
+                item.translations.he.name) ||
+              (!item || !item.edited
+                ? (builtIn.he && builtIn.he.name) || ""
+                : ""),
+            size:
+              (item &&
+                item.translations &&
+                item.translations.he &&
+                item.translations.he.size) ||
+              (!item || !item.edited
+                ? (builtIn.he && builtIn.he.size) || ""
+                : ""),
+            short:
+              (item &&
+                item.translations &&
+                item.translations.he &&
+                item.translations.he.short) ||
+              (!item || !item.edited
+                ? (builtIn.he && builtIn.he.short) || ""
+                : ""),
+            description:
+              (item &&
+                item.translations &&
+                item.translations.he &&
+                item.translations.he.description) ||
+              (!item || !item.edited
+                ? (builtIn.he && builtIn.he.description) || ""
+                : ""),
+          },
+        };
+        applyAdminLangTab(state.lang || "en", false);
         document.getElementById("admin-field-instock").checked = item
           ? item.inStock !== false
           : true;
@@ -3073,22 +3286,25 @@
                 });
                 imageValue = uploaded.url;
               }
+              const translations = buildTranslationsPayload();
+              const resolvedName = pickFallbackText(translations, "name");
+              if (!resolvedName) {
+                showToast("Enter an item name in at least one language.");
+                return;
+              }
               const body = {
-                name: document.getElementById("admin-field-name").value.trim(),
+                name: resolvedName,
                 price:
                   parseFloat(
                     document.getElementById("admin-field-price").value,
                   ) || 0,
                 pet: document.getElementById("admin-field-pet").value,
                 type: document.getElementById("admin-field-type").value,
-                size: document.getElementById("admin-field-size").value.trim(),
+                size: pickFallbackText(translations, "size"),
                 image: imageValue,
-                short: document
-                  .getElementById("admin-field-short")
-                  .value.trim(),
-                description: document
-                  .getElementById("admin-field-description")
-                  .value.trim(),
+                short: pickFallbackText(translations, "short"),
+                description: pickFallbackText(translations, "description"),
+                translations,
                 inStock: document.getElementById("admin-field-instock").checked,
                 featured: document.getElementById("admin-field-featured")
                   .checked,
@@ -3118,20 +3334,25 @@
             return;
           }
 
+          const translations = buildTranslationsPayload();
+          const resolvedName = pickFallbackText(translations, "name");
+          if (!resolvedName) {
+            showToast("Enter an item name in at least one language.");
+            return;
+          }
           const payload = {
             id: id || "item-" + Date.now(),
-            name: document.getElementById("admin-field-name").value.trim(),
+            name: resolvedName,
             price:
               parseFloat(document.getElementById("admin-field-price").value) ||
               0,
             pet: document.getElementById("admin-field-pet").value,
             type: document.getElementById("admin-field-type").value,
-            size: document.getElementById("admin-field-size").value.trim(),
+            size: pickFallbackText(translations, "size"),
             image: imageValue,
-            short: document.getElementById("admin-field-short").value.trim(),
-            description: document
-              .getElementById("admin-field-description")
-              .value.trim(),
+            short: pickFallbackText(translations, "short"),
+            description: pickFallbackText(translations, "description"),
+            translations,
             inStock: document.getElementById("admin-field-instock").checked,
             featured: document.getElementById("admin-field-featured").checked,
             edited: true,

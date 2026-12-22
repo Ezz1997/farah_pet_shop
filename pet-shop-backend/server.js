@@ -112,10 +112,44 @@ function sanitizeItemInput(body, existing = {}) {
     throw new Error("Price must be a non-negative number.");
   }
 
-  const name =
-    body.name !== undefined ? String(body.name).trim() : existing.name;
+  const supportedLangs = ["en", "ar", "he"];
+  const transFields = ["name", "size", "short", "description"];
+  let translations =
+    existing.translations && typeof existing.translations === "object"
+      ? JSON.parse(JSON.stringify(existing.translations))
+      : undefined;
+  if (body.translations && typeof body.translations === "object") {
+    translations = {};
+    for (const lang of supportedLangs) {
+      const src = body.translations[lang];
+      if (!src || typeof src !== "object") continue;
+      const cleaned = {};
+      for (const f of transFields) {
+        if (src[f] !== undefined && String(src[f]).trim()) {
+          cleaned[f] = String(src[f]).trim();
+        }
+      }
+      if (Object.keys(cleaned).length) translations[lang] = cleaned;
+    }
+    if (!Object.keys(translations).length) translations = undefined;
+  }
+
+  const fallbackField = (field, rawVal, existingVal) => {
+    const direct =
+      rawVal !== undefined ? String(rawVal).trim() : existingVal || "";
+    if (direct) return direct;
+    if (translations) {
+      for (const lang of supportedLangs) {
+        if (translations[lang] && translations[lang][field])
+          return translations[lang][field];
+      }
+    }
+    return "";
+  };
+
+  const name = fallbackField("name", body.name, existing.name);
   if (!name) {
-    throw new Error("Item name is required.");
+    throw new Error("Item name is required in at least one language.");
   }
 
   const pet =
@@ -130,7 +164,7 @@ function sanitizeItemInput(body, existing = {}) {
     throw new Error(`Type must be one of: ${allowedTypes.join(", ")}`);
   }
 
-  return {
+  const itemObj = {
     id:
       existing.id ||
       `item-${Date.now()}-${crypto.randomBytes(2).toString("hex")}`,
@@ -138,20 +172,17 @@ function sanitizeItemInput(body, existing = {}) {
     pet,
     type,
     price: Number(price.toFixed(2)),
-    size:
-      body.size !== undefined ? String(body.size).trim() : existing.size || "",
+    size: fallbackField("size", body.size, existing.size),
     image:
       body.image !== undefined
         ? String(body.image).trim()
         : existing.image || "",
-    short:
-      body.short !== undefined
-        ? String(body.short).trim()
-        : existing.short || "",
-    description:
-      body.description !== undefined
-        ? String(body.description).trim()
-        : existing.description || "",
+    short: fallbackField("short", body.short, existing.short),
+    description: fallbackField(
+      "description",
+      body.description,
+      existing.description,
+    ),
     inStock:
       body.inStock !== undefined
         ? Boolean(body.inStock)
@@ -166,6 +197,8 @@ function sanitizeItemInput(body, existing = {}) {
         : Boolean(existing.edited),
     updatedAt: new Date().toISOString(),
   };
+  if (translations) itemObj.translations = translations;
+  return itemObj;
 }
 
 // ==================== PUBLIC ROUTES ====================
