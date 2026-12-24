@@ -1,52 +1,6 @@
 {
   "items": [
     {
-      "id": "item-1797965651211-62d8",
-      "name": "انا عارق",
-      "pet": "Cats",
-      "type": "Food",
-      "price": 12,
-      "size": "2",
-      "image": "/uploads/1797965651203-2fa4eb74.webp",
-      "short": "هاض اكل للبغال زي بكر",
-      "description": "شو معرفني",
-      "inStock": true,
-      "featured": true,
-      "edited": true,
-      "updatedAt": "2026-12-22T18:54:11.212Z",
-      "translations": {
-        "ar": {
-          "name": "انا عارق",
-          "size": "2",
-          "short": "هاض اكل للبغال زي بكر",
-          "description": "شو معرفني"
-        }
-      }
-    },
-    {
-      "id": "item-1797965494243-4bd5",
-      "name": "xyz",
-      "pet": "Cats",
-      "type": "Food",
-      "price": 15,
-      "size": "2",
-      "image": "/uploads/1797965494172-250c457f.webp",
-      "short": "idk",
-      "description": "idk",
-      "inStock": true,
-      "featured": true,
-      "edited": true,
-      "updatedAt": "2026-12-22T18:51:34.243Z",
-      "translations": {
-        "en": {
-          "name": "xyz",
-          "size": "2",
-          "short": "idk",
-          "description": "idk"
-        }
-      }
-    },
-    {
       "id": "cat-1",
       "image": "",
       "name": "Salmon & Oat Dry Cat Food",
