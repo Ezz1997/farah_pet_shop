@@ -442,10 +442,10 @@
                   <span data-i18n="hoursTitle">Opening Hours</span>
                 </div>
                 <p data-i18n="hoursLine1" class="text-[#57534E] ps-6">
-                  Mon – Sat: 9:00 AM – 7:00 PM
+                  Sun – Thu: 9:00 AM – 8:00 PM
                 </p>
                 <p data-i18n="hoursLine2" class="text-[#57534E] ps-6">
-                  Sunday: 10:00 AM – 3:00 PM
+                  Friday: 9:00 AM – 3:00 PM
                 </p>
               </div>
               <div class="space-y-2 text-sm">
@@ -454,10 +454,10 @@
                   <span data-i18n="locationTitle">Location &amp; Contact</span>
                 </div>
                 <p data-i18n="addressLine" class="text-[#57534E] ps-6">
-                  42 Maple Street, Corner Unit
+                  Hadekel 2, Ramat Yishay, Israel
                 </p>
                 <p class="text-[#57534E] ps-6" dir="ltr">
-                  (555) 234-8910 · hello@farahpets.co.il
+                  0524287815 · 0522928129 · farahanimalcare@gmail.com
                 </p>
               </div>
             </div>
@@ -729,12 +729,14 @@
               <input
                 id="admin-token-input"
                 type="password"
+                data-i18n-placeholder="adminTokenPlaceholder"
                 placeholder="Enter ADMIN_TOKEN from .env"
                 class="px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:outline-none text-xs w-56"
               />
               <button
                 id="admin-token-save-btn"
                 type="submit"
+                data-i18n="adminUnlock"
                 class="px-3.5 py-1.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-xs font-medium"
               >
                 Unlock
@@ -742,6 +744,7 @@
               <button
                 id="admin-token-clear-btn"
                 type="button"
+                data-i18n="adminLock"
                 class="hidden px-3 py-1.5 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] text-xs font-medium text-[#57534E]"
               >
                 Lock
@@ -754,6 +757,7 @@
             <button
               id="admin-tab-items"
               type="button"
+              data-i18n="adminTabItems"
               class="px-4 py-1.5 rounded-full bg-[#1C1917] text-white text-xs font-medium transition-colors"
             >
               Catalog Items
@@ -761,6 +765,7 @@
             <button
               id="admin-tab-orders"
               type="button"
+              data-i18n="adminTabOrders"
               class="px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors"
             >
               Orders
@@ -768,6 +773,7 @@
             <button
               id="admin-tab-qr"
               type="button"
+              data-i18n="adminTabQr"
               class="px-4 py-1.5 rounded-full bg-[#EFECE6] text-[#57534E] hover:text-[#1C1917] text-xs font-medium transition-colors"
             >
               QR Code
@@ -920,7 +926,7 @@
                     <input
                       id="qr-url-input"
                       type="url"
-                      placeholder="https://farahpets.co.il"
+                      placeholder="https://farahpets.com"
                       class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] focus:border-[#1C1917] focus:bg-white focus:outline-none text-sm"
                       dir="ltr"
                     />
@@ -1705,10 +1711,10 @@
           visitDesc:
             "We're a small, independent pet supply shop. Stop by for friendly advice, fresh stock, or quick pickup.",
           hoursTitle: "Opening Hours",
-          hoursLine1: "Mon – Sat: 9:00 AM – 7:00 PM",
-          hoursLine2: "Sunday: 10:00 AM – 3:00 PM",
+          hoursLine1: "Sun – Thu: 9:00 AM – 8:00 PM",
+          hoursLine2: "Friday: 9:00 AM – 3:00 PM",
           locationTitle: "Location & Contact",
-          addressLine: "42 Maple Street, Corner Unit",
+          addressLine: "Hadekel 2, Ramat Yishay, Israel",
           shopItemsTitle: "Shop Items",
           shopItemsSub:
             "Browse in-store food, toys, and everyday essentials. Add items to reserve for pickup.",
@@ -1749,6 +1755,13 @@
           resetDefaults: "Reset Defaults",
           addItem: "Add Item",
           adminSearchPlaceholder: "Filter items in admin...",
+          adminTokenPlaceholder: "Enter ADMIN_TOKEN from .env",
+          adminUnlock: "Unlock",
+          adminLock: "Lock",
+          adminTabItems: "Catalog Items",
+          adminTabOrders: "Orders",
+          adminTabQr: "QR Code",
+          apiConnected: (p) => `Connected to server (${p} payments)`,
           colItem: "Item",
           colCategory: "Category",
           colPrice: "Price",
@@ -1824,10 +1837,10 @@
           visitDesc:
             "نحن متجر مستقل صغير لمستلزمات الحيوانات الأليفة. تفضل بزيارتنا لنصيحة ودودة أو لاستلام طلبك بسرعة.",
           hoursTitle: "ساعات العمل",
-          hoursLine1: "الإثنين – السبت: 9:00 ص – 7:00 م",
-          hoursLine2: "الأحد: 10:00 ص – 3:00 م",
+          hoursLine1: "الأحد – الخميس: 9:00 صباحاً – 8:00 مساءً",
+          hoursLine2: "الجمعة: 9:00 صباحاً – 3:00 مساءً",
           locationTitle: "الموقع والتواصل",
-          addressLine: "42 شارع مابل، المحل الزاوي",
+          addressLine: "الدكل 2، رمات يشاي، إسرائيل",
           shopItemsTitle: "المنتجات",
           shopItemsSub:
             "تصفح الطعام والألعاب والمستلزمات اليومية. أضف المنتجات لحجزها للاستلام من المتجر.",
@@ -1867,6 +1880,13 @@
           resetDefaults: "استعادة الافتراضي",
           addItem: "إضافة منتج",
           adminSearchPlaceholder: "ابحث في الإدارة...",
+          adminTokenPlaceholder: "أدخل رمز المدير (ADMIN_TOKEN)",
+          adminUnlock: "فتح",
+          adminLock: "قفل",
+          adminTabItems: "المنتجات",
+          adminTabOrders: "الطلبات",
+          adminTabQr: "رمز QR",
+          apiConnected: (p) => `متصل بالخادم (${p})`,
           colItem: "المنتج",
           colCategory: "الفئة",
           colPrice: "السعر",
@@ -1942,10 +1962,10 @@
           visitDesc:
             "אנחנו חנות עצמאית קטנה לציוד לחיות מחמד. מוזמנים לעצור לייעוץ חם, מלאי טרי או איסוף מהיר.",
           hoursTitle: "שעות פתיחה",
-          hoursLine1: "ב׳ – ש׳: 09:00 – 19:00",
-          hoursLine2: "א׳: 10:00 – 15:00",
+          hoursLine1: "ראשון – חמישי: 09:00 – 20:00",
+          hoursLine2: "שישי: 09:00 – 15:00",
           locationTitle: "כתובת ויצירת קשר",
-          addressLine: "רחוב מייפל 42, חנות פינתית",
+          addressLine: "הדקל 2, רמת ישי, ישראל",
           shopItemsTitle: "מוצרי החנות",
           shopItemsSub:
             "עיינו במזון, צעצועים וציוד יומיומי. הוסיפו פריטים לשמירה לאיסוף עצמי.",
@@ -1985,6 +2005,13 @@
           resetDefaults: "איפוס לברירת מחדל",
           addItem: "הוספת מוצר",
           adminSearchPlaceholder: "חיפוש בניהול...",
+          adminTokenPlaceholder: "הזן סיסמת מנהל (ADMIN_TOKEN)",
+          adminUnlock: "פתח",
+          adminLock: "נעל",
+          adminTabItems: "מוצרים",
+          adminTabOrders: "הזמנות",
+          adminTabQr: "קוד QR",
+          apiConnected: (p) => `מחובר לשרת (${p})`,
           colItem: "מוצר",
           colCategory: "קטגוריה",
           colPrice: "מחיר",
@@ -3525,6 +3552,13 @@
           state.lang = btn.dataset.langBtn;
           try {
             localStorage.setItem("nook_paw_lang", state.lang);
+            if (
+              typeof API !== "undefined" &&
+              API.connected &&
+              API.paymentProvider !== undefined
+            ) {
+              setApiStatus(true, t("apiConnected")(API.paymentProvider));
+            }
           } catch (e) {}
           applyStaticTranslations();
           renderFeatured();
@@ -3612,10 +3646,8 @@
                 image: item.image || defaultImages[item.id] || "",
               }));
             }
-            setApiStatus(
-              true,
-              `Connected to Node.js backend (${health.paymentProvider} payments)`,
-            );
+            API.paymentProvider = health.paymentProvider || "";
+            setApiStatus(true, t("apiConnected")(API.paymentProvider));
             refreshAllViews();
             if (API.adminToken) loadOrdersFromApi();
             return true;
@@ -3770,7 +3802,7 @@
         const defaultUrl =
           window.location.origin && window.location.origin !== "null"
             ? window.location.origin
-            : "https://farahpets.co.il";
+            : "https://farahpets.com";
         const targetUrl = customUrl || input.value.trim() || defaultUrl;
         input.value = targetUrl;
         preview.textContent = targetUrl;
