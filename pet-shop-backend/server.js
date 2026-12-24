@@ -10,6 +10,7 @@ const crypto = require("crypto");
 const { readStore, writeStore, SEED_PATH } = require("./lib/store");
 const {
   createCheckoutSession,
+  capturePayPalOrder,
   verifyWebhook,
   PROVIDER,
 } = require("./lib/payments");
@@ -321,8 +322,14 @@ app.post("/api/orders", async (req, res) => {
       customerName: String(customerName).trim(),
       customerPhone: String(customerPhone).trim(),
       notes: String(notes).trim(),
-      paymentMethod: paymentMethod === "card" ? "card" : "pickup",
-      status: paymentMethod === "card" ? "awaiting_payment" : "pending_pickup",
+      paymentMethod:
+        paymentMethod === "card" || paymentMethod === "paypal"
+          ? paymentMethod
+          : "pickup",
+      status:
+        paymentMethod === "card" || paymentMethod === "paypal"
+          ? "awaiting_payment"
+          : "pending_pickup",
       currency: STORE_CURRENCY,
       items: orderLines,
       total,
@@ -331,7 +338,7 @@ app.post("/api/orders", async (req, res) => {
     };
 
     let checkout = null;
-    if (order.paymentMethod === "card") {
+    if (order.paymentMethod === "card" || order.paymentMethod === "paypal") {
       checkout = await createCheckoutSession(order);
       order.paymentRef = checkout.externalRef;
     }
@@ -374,6 +381,74 @@ app.post("/api/payments/webhook", (req, res) => {
   writeStore(store);
 
   res.json({ ok: true, orderId: order.id, status: order.status });
+});
+
+// Capture an approved PayPal Checkout order after redirect back from PayPal
+app.post("/api/payments/paypal/capture", async (req, res) => {
+  try {
+    if (PROVIDER !== "paypal") {
+      return res
+        .status(400)
+        .json({ error: "PayPal payments are not enabled." });
+    }
+    const { orderId, token } = req.body || {};
+    if (!orderId || !token) {
+      return res
+        .status(400)
+        .json({ error: "orderId and PayPal token are required." });
+    }
+
+    const store = readStore();
+    const order = store.orders.find((o) => o.id === orderId);
+    if (!order) {
+      return res.status(404).json({ error: "Order not found." });
+    }
+    if (order.status === "paid") {
+      return res.json({ ok: true, order });
+    }
+    if (order.paymentRef && order.paymentRef !== token) {
+      return res
+        .status(400)
+        .json({ error: "PayPal order token does not match this order." });
+    }
+
+    const captureData = await capturePayPalOrder(token);
+    if (captureData.status === "COMPLETED") {
+      order.status = "paid";
+      order.paidAt = new Date().toISOString();
+      order.paymentRef = captureData.id || token;
+      order.updatedAt = new Date().toISOString();
+      writeStore(store);
+      return res.json({ ok: true, order });
+    }
+
+    return res.status(400).json({
+      error: `Payment was not completed (status: ${captureData.status || "unknown"}).`,
+    });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ error: err.message || "Could not finalize PayPal payment." });
+  }
+});
+
+// Mark an awaiting PayPal order as cancelled when the customer cancels at PayPal
+app.post("/api/payments/paypal/cancel", (req, res) => {
+  const { orderId } = req.body || {};
+  if (!orderId) {
+    return res.status(400).json({ error: "orderId is required." });
+  }
+  const store = readStore();
+  const order = store.orders.find((o) => o.id === orderId);
+  if (!order) {
+    return res.status(404).json({ error: "Order not found." });
+  }
+  if (order.status === "awaiting_payment") {
+    order.status = "payment_failed";
+    order.updatedAt = new Date().toISOString();
+    writeStore(store);
+  }
+  res.json({ ok: true, order });
 });
 
 // Local/demo helper: complete a mock card payment when PAYMENT_PROVIDER=mock

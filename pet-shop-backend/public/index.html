@@ -1082,7 +1082,7 @@
                   value="card"
                   class="sr-only"
                 />
-                <span data-i18n="payCard">Pay by Card</span>
+                <span data-i18n="payCard">Card / PayPal</span>
               </label>
             </div>
             <button
@@ -1740,7 +1740,7 @@
           yourName: "Your name",
           phonePlaceholder: "Phone number for pickup alert",
           payPickup: "Pay at Pickup",
-          payCard: "Pay by Card",
+          payCard: "Card / PayPal",
           sendPickup: "Send Pickup Request",
           adminBadge: "Owner Workspace",
           adminTitle: "Manage Store Items",
@@ -1858,7 +1858,7 @@
           yourName: "الاسم الكامل",
           phonePlaceholder: "رقم الهاتف لإشعار الاستلام",
           payPickup: "الدفع عند الاستلام",
-          payCard: "الدفع بالبطاقة",
+          payCard: "بطاقة / باي بال",
           sendPickup: "إرسال طلب الاستلام",
           adminBadge: "لوحة المالك",
           adminTitle: "إدارة منتجات المتجر",
@@ -1976,7 +1976,7 @@
           yourName: "השם שלך",
           phonePlaceholder: "מספר טלפון לעדכון כשהזמנה מוכנה",
           payPickup: "תשלום באיסוף",
-          payCard: "תשלום בכרטיס",
+          payCard: "אשראי / PayPal",
           sendPickup: "שלח בקשת איסוף",
           adminBadge: "אזור ניהול",
           adminTitle: "ניהול מוצרי החנות",
@@ -3940,8 +3940,53 @@
       };
       window.addEventListener("hashchange", openFromHash);
       openFromHash();
+      handlePayPalReturn();
       if (window.lucide) lucide.createIcons();
       loadItemsFromApi();
+
+      async function handlePayPalReturn() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("payment") !== "paypal") return;
+
+        const status = params.get("status");
+        const orderId = params.get("order");
+        const token = params.get("token");
+
+        // Clean URL query params so refreshing doesn't re-trigger capture
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname + window.location.hash,
+        );
+
+        if (!orderId) return;
+
+        if (status === "cancel") {
+          try {
+            await apiFetch("/api/payments/paypal/cancel", {
+              method: "POST",
+              body: JSON.stringify({ orderId }),
+            });
+          } catch (_) {}
+          showToast("Payment cancelled — you were not charged.");
+          return;
+        }
+
+        if (status === "return" && token) {
+          try {
+            const resp = await apiFetch("/api/payments/paypal/capture", {
+              method: "POST",
+              body: JSON.stringify({ orderId, token }),
+            });
+            if (resp && resp.order) {
+              openOrderModal(resp.order, false);
+              if (API.adminToken) loadOrdersFromApi();
+            }
+          } catch (err) {
+            showToast(err.message || "Could not verify PayPal payment.");
+          }
+        }
+      }
     </script>
   </body>
 </html>
