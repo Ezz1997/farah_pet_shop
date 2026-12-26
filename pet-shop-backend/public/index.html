@@ -2885,16 +2885,22 @@
                   items: state.bag.map((b) => ({ id: b.id, qty: b.qty })),
                 }),
               });
-              state.bag = [];
-              saveBag();
-              renderBag();
-              document.getElementById("reserve-form").reset();
-              document.getElementById("bag-overlay").classList.add("hidden");
               if (resp.checkout && resp.checkout.provider === "mock") {
+                state.bag = [];
+                saveBag();
+                renderBag();
+                document.getElementById("reserve-form").reset();
+                document.getElementById("bag-overlay").classList.add("hidden");
                 openOrderModal(resp.order, true);
               } else if (resp.checkout && resp.checkout.checkoutUrl) {
+                // Keep the bag intact until PayPal confirms capture
                 window.location.href = resp.checkout.checkoutUrl;
               } else {
+                state.bag = [];
+                saveBag();
+                renderBag();
+                document.getElementById("reserve-form").reset();
+                document.getElementById("bag-overlay").classList.add("hidden");
                 openOrderModal(resp.order, false);
               }
               if (API.adminToken) loadOrdersFromApi();
@@ -4011,6 +4017,13 @@
               body: JSON.stringify({ orderId, token }),
             });
             if (resp && resp.order) {
+              state.bag = [];
+              saveBag();
+              renderBag();
+              const reserveForm = document.getElementById("reserve-form");
+              if (reserveForm) reserveForm.reset();
+              const bagOverlay = document.getElementById("bag-overlay");
+              if (bagOverlay) bagOverlay.classList.add("hidden");
               openOrderModal(resp.order, false);
               if (API.adminToken) loadOrdersFromApi();
             }
