@@ -17,7 +17,14 @@ const {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "change-me-to-a-strong-secret";
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+
+if (!ADMIN_TOKEN || ADMIN_TOKEN.length < 32) {
+  throw new Error(
+    "ADMIN_TOKEN must be set and contain at least 32 characters.",
+  );
+}
+
 const STORE_CURRENCY = process.env.STORE_CURRENCY || "ILS";
 
 const STORAGE_ROOT = process.env.STORAGE_DIR
@@ -291,11 +298,9 @@ app.post("/api/orders", async (req, res) => {
     for (const entry of requested) {
       const qty = Number(entry.qty);
       if (!entry.id || !Number.isInteger(qty) || qty <= 0) {
-        return res
-          .status(400)
-          .json({
-            error: "Each order line needs a valid id and positive integer qty.",
-          });
+        return res.status(400).json({
+          error: "Each order line needs a valid id and positive integer qty.",
+        });
       }
       const product = store.items.find((i) => i.id === entry.id);
       if (!product) {
