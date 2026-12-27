@@ -7,7 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 
-const { readStore, writeStore, SEED_PATH } = require("./lib/store");
+const { readStore, writeStore } = require("./lib/store");
 const {
   createCheckoutSession,
   capturePayPalOrder,
@@ -533,15 +533,6 @@ app.delete("/api/items/:id", requireAdmin, (req, res) => {
   const [removed] = store.items.splice(idx, 1);
   writeStore(store);
   res.json({ ok: true, removed });
-});
-
-app.post("/api/admin/reset-items", requireAdmin, (_req, res) => {
-  const store = readStore();
-  store.items = fs.existsSync(SEED_PATH)
-    ? JSON.parse(fs.readFileSync(SEED_PATH, "utf8"))
-    : [];
-  writeStore(store);
-  res.json({ ok: true, total: store.items.length });
 });
 
 app.get("/api/orders", requireAdmin, (_req, res) => {

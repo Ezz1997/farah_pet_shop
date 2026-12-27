@@ -690,14 +690,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <button
-                id="admin-reset-catalog-btn"
-                type="button"
-                data-i18n="resetDefaults"
-                class="px-3.5 py-2 rounded-full bg-white border border-[#E8E4DC] hover:border-[#1C1917] text-xs font-medium text-[#57534E] transition-colors"
-              >
-                Reset Defaults
-              </button>
-              <button
                 id="admin-add-btn"
                 type="button"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1C1917] hover:bg-[#292524] text-white text-sm font-medium transition-colors"
@@ -1752,7 +1744,6 @@
           adminTitle: "Manage Store Items",
           adminSub:
             "Add, edit, or remove products. Changes update Home and Items immediately.",
-          resetDefaults: "Reset Defaults",
           addItem: "Add Item",
           adminSearchPlaceholder: "Filter items in admin...",
           adminTokenPlaceholder: "Enter ADMIN_TOKEN from .env",
@@ -1877,7 +1868,6 @@
           adminTitle: "إدارة منتجات المتجر",
           adminSub:
             "أضف المنتجات أو عدّلها أو احذفها. تظهر التغييرات فوراً في المتجر.",
-          resetDefaults: "استعادة الافتراضي",
           addItem: "إضافة منتج",
           adminSearchPlaceholder: "ابحث في الإدارة...",
           adminTokenPlaceholder: "أدخل رمز المدير (ADMIN_TOKEN)",
@@ -2002,7 +1992,6 @@
           adminTitle: "ניהול מוצרי החנות",
           adminSub:
             "הוסיפו, ערכו או הסירו מוצרים. השינויים מתעדכנים מיד בדף הבית ובעמוד המוצרים.",
-          resetDefaults: "איפוס לברירת מחדל",
           addItem: "הוספת מוצר",
           adminSearchPlaceholder: "חיפוש בניהול...",
           adminTokenPlaceholder: "הזן סיסמת מנהל (ADMIN_TOKEN)",
@@ -3401,32 +3390,6 @@
 
           document.getElementById("admin-modal").classList.add("hidden");
           refreshAllViews();
-        });
-
-      document
-        .getElementById("admin-reset-catalog-btn")
-        .addEventListener("click", async () => {
-          if (API.connected) {
-            if (!API.adminToken) {
-              showToast("Enter ADMIN_TOKEN above to reset items");
-              return;
-            }
-            try {
-              await apiFetch("/api/admin/reset-items", { method: "POST" });
-              await loadItemsFromApi();
-              showToast(t("toastReset"));
-            } catch (err) {
-              showToast(err.message || "Reset failed");
-            }
-            return;
-          }
-          ITEMS = DEFAULT_ITEMS.map((item) => ({
-            ...item,
-            inStock: true,
-            image: item.image || "",
-          }));
-          refreshAllViews();
-          showToast(t("toastReset"));
         });
 
       document
