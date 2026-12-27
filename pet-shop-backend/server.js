@@ -592,9 +592,4 @@ app.use((err, _req, res, _next) => {
 
 app.listen(PORT, () => {
   console.log(`Farah backend running at http://localhost:${PORT}`);
-  if (ADMIN_TOKEN === "change-me-to-a-strong-secret") {
-    console.warn(
-      "Warning: set ADMIN_TOKEN in .env before deploying to production!",
-    );
-  }
 });
