@@ -97,25 +97,27 @@ const upload = multer({
 function requireAdmin(req, res, next) {
   const headerToken = req.headers["x-admin-token"];
   const authHeader = req.headers.authorization || "";
+
   const bearerToken = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7).trim()
     : "";
-  const provided = String(headerToken || bearerToken || "");
 
-  if (!provided || provided.length !== ADMIN_TOKEN.length) {
-    return res
-      .status(401)
-      .json({ error: "Unauthorized: valid admin token required." });
-  }
-  const ok = crypto.timingSafeEqual(
-    Buffer.from(provided, "utf8"),
-    Buffer.from(ADMIN_TOKEN, "utf8"),
+  const provided = Buffer.from(
+    String(headerToken || bearerToken || ""),
+    "utf8",
   );
-  if (!ok) {
-    return res
-      .status(401)
-      .json({ error: "Unauthorized: valid admin token required." });
+
+  const expected = Buffer.from(ADMIN_TOKEN, "utf8");
+
+  if (
+    provided.length !== expected.length ||
+    !crypto.timingSafeEqual(provided, expected)
+  ) {
+    return res.status(401).json({
+      error: "Unauthorized: valid admin token required.",
+    });
   }
+
   next();
 }
 
