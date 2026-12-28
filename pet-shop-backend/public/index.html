@@ -2510,12 +2510,54 @@
         renderBag();
       }
 
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeImageUrl(value) {
+        const src = String(value ?? "").trim();
+
+        if (!src) return "";
+
+        if (
+          /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(
+            src,
+          )
+        ) {
+          return src;
+        }
+
+        try {
+          const url = new URL(src, window.location.origin);
+
+          if (url.protocol === "https:") {
+            return url.href;
+          }
+
+          if (
+            url.protocol === "http:" &&
+            url.origin === window.location.origin
+          ) {
+            return url.href;
+          }
+        } catch {
+          return "";
+        }
+
+        return "";
+      }
+
       function renderProductCard(item) {
         const meta = PET_META[item.pet] || PET_META.Cats;
         const inStock = item.inStock !== false;
         const imgBlock = item.image
-          ? `<button type="button" data-open-item="${item.id}" class="block w-full aspect-[4/3] mb-4 rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#F0EDE6]">
-             <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
+          ? `<button type="button" data-open-item="${escapeHtml(item.id)}" class="block w-full aspect-[4/3] mb-4 rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#F0EDE6]">
+             <img src="${escapeHtml(safeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
            </button>`
           : "";
         return `
@@ -2530,20 +2572,20 @@
               <span class="text-xs text-[#78716C] font-medium">${tType(item.type)}</span>
             </div>
 
-            <button type="button" data-open-item="${item.id}" class="text-start group focus:outline-none w-full">
-              <h3 class="font-semibold text-base text-[#1C1917] group-hover:underline">${getItemText(item, "name")}</h3>
+            <button type="button" data-open-item="${escapeHtml(item.id)}" class="text-start group focus:outline-none w-full">
+              <h3 class="font-semibold text-base text-[#1C1917] group-hover:underline">${escapeHtml(getItemText(item, "name"))}</h3>
             </button>
-            <p class="text-xs text-[#78716C] mt-1">${getItemText(item, "size")} · ${inStock ? t("inStock") : t("outOfStock")}</p>
-            <p class="text-sm text-[#57534E] mt-2.5 line-clamp-2 leading-relaxed">${getItemText(item, "short")}</p>
+            <p class="text-xs text-[#78716C] mt-1">${escapeHtml(getItemText(item, "size"))} · ${inStock ? t("inStock") : t("outOfStock")}</p>
+            <p class="text-sm text-[#57534E] mt-2.5 line-clamp-2 leading-relaxed">${escapeHtml(getItemText(item, "short"))}</p>
           </div>
 
           <div class="pt-4 mt-4 border-t border-[#F0EDE6] flex items-center justify-between">
             <span class="font-semibold text-base text-[#1C1917]">${formatPrice(item.price)}</span>
             <div class="flex items-center gap-2">
-              <button type="button" data-open-item="${item.id}" class="px-3 py-1.5 rounded-full text-xs font-medium text-[#57534E] hover:text-[#1C1917] hover:bg-[#FAF8F5] transition-colors">
+              <button type="button" data-open-item="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-full text-xs font-medium text-[#57534E] hover:text-[#1C1917] hover:bg-[#FAF8F5] transition-colors">
                 ${t("details")}
               </button>
-              <button type="button" data-add-item="${item.id}" ${inStock ? "" : "disabled"} class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full ${inStock ? "bg-[#1C1917] hover:bg-[#292524] text-white" : "bg-[#EFECE6] text-[#A8A29E] cursor-not-allowed"} text-xs font-medium transition-colors">
+              <button type="button" data-add-item="${escapeHtml(item.id)}" ${inStock ? "" : "disabled"} class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full ${inStock ? "bg-[#1C1917] hover:bg-[#292524] text-white" : "bg-[#EFECE6] text-[#A8A29E] cursor-not-allowed"} text-xs font-medium transition-colors">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 ${inStock ? t("add") : t("soldOut")}
               </button>
@@ -2661,13 +2703,13 @@
               return `
             <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#F0EDE6]">
               <div class="min-w-0">
-                <p class="text-sm font-medium text-[#1C1917] truncate">${getItemText(item, "name")}</p>
+                <p class="text-sm font-medium text-[#1C1917] truncate">${escapeHtml(getItemText(item, "name"))}</p>
                 <p class="text-xs text-[#78716C] mt-0.5">${tPet(item.pet)} · ${formatPrice(item.price)} ${t("each")}</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" data-bag-dec="${item.id}" class="w-7 h-7 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] flex items-center justify-center text-xs" aria-label="Decrease quantity">-</button>
-                <span class="text-sm font-medium w-5 text-center">${entry.qty}</span>
-                <button type="button" data-bag-inc="${item.id}" class="w-7 h-7 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] flex items-center justify-center text-xs" aria-label="Increase quantity">+</button>
+                <button type="button" data-bag-dec="${escapeHtml(item.id)}" class="w-7 h-7 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] flex items-center justify-center text-xs" aria-label="Decrease quantity">-</button>
+                <span class="text-sm font-medium w-5 text-center">${escapeHtml(entry.qty)}</span>
+                <button type="button" data-bag-inc="${escapeHtml(item.id)}" class="w-7 h-7 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] flex items-center justify-center text-xs" aria-label="Increase quantity">+</button>
               </div>
             </div>
           `;
@@ -2685,7 +2727,7 @@
         const meta = PET_META[item.pet] || PET_META.Cats;
         const inStock = item.inStock !== false;
         const modalImg = item.image
-          ? `<div class="rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#E8E4DC] aspect-[4/3]"><img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" /></div>`
+          ? `<div class="rounded-xl overflow-hidden bg-[#FAF8F5] border border-[#E8E4DC] aspect-[4/3]"><img src="${escapeHtml(safeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" /></div>`
           : "";
         document.getElementById("modal-body").innerHTML = `
         ${modalImg}
@@ -2697,13 +2739,13 @@
           <span class="px-2.5 py-1 rounded-full bg-[#FAF8F5] text-xs font-medium text-[#57534E]">${tType(item.type)}</span>
         </div>
         <div>
-          <h3 class="text-xl font-semibold text-[#1C1917]">${getItemText(item, "name")}</h3>
-          <p class="text-xs text-[#78716C] mt-1">${getItemText(item, "size")} · ${inStock ? t("availableInStore") : t("currentlyOutOfStock")}</p>
+          <h3 class="text-xl font-semibold text-[#1C1917]">${escapeHtml(getItemText(item, "name"))}</h3>
+          <p class="text-xs text-[#78716C] mt-1">${escapeHtml(getItemText(item, "size"))} · ${inStock ? t("availableInStore") : t("currentlyOutOfStock")}</p>
         </div>
-        <p class="text-sm text-[#57534E] leading-relaxed">${getItemText(item, "description")}</p>
+        <p class="text-sm text-[#57534E] leading-relaxed">${escapeHtml(getItemText(item, "description"))}</p>
         <div class="pt-4 border-t border-[#E8E4DC] flex items-center justify-between">
           <span class="text-xl font-semibold text-[#1C1917]">${formatPrice(item.price)}</span>
-          <button type="button" id="modal-add-btn" data-id="${item.id}" ${inStock ? "" : "disabled"} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full ${inStock ? "bg-[#1C1917] hover:bg-[#292524] text-white" : "bg-[#EFECE6] text-[#A8A29E] cursor-not-allowed"} text-sm font-medium transition-colors">
+          <button type="button" id="modal-add-btn" data-id="${escapeHtml(item.id)}" ${inStock ? "" : "disabled"} class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full ${inStock ? "bg-[#1C1917] hover:bg-[#292524] text-white" : "bg-[#EFECE6] text-[#A8A29E] cursor-not-allowed"} text-sm font-medium transition-colors">
             <i data-lucide="plus" class="w-4 h-4"></i>
             ${inStock ? t("addToBag") : t("outOfStock")}
           </button>
@@ -2941,7 +2983,7 @@
               const meta = PET_META[item.pet] || PET_META.Cats;
               const inStock = item.inStock !== false;
               const thumb = item.image
-                ? `<img src="${item.image}" alt="${item.name}" class="w-10 h-10 rounded-lg object-cover border border-[#E8E4DC] shrink-0" />`
+                ? `<img src="${escapeHtml(safeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="w-10 h-10 rounded-lg object-cover border border-[#E8E4DC] shrink-0" />`
                 : `<div class="w-10 h-10 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-4 h-4"></i></div>`;
               return `
             <tr class="hover:bg-[#FAF8F5]/70 transition-colors">
@@ -2949,8 +2991,8 @@
                 <div class="flex items-center gap-3">
                   ${thumb}
                   <div class="min-w-0">
-                    <p class="font-medium text-[#1C1917] truncate max-w-[200px] sm:max-w-xs">${getItemText(item, "name")}</p>
-                    <p class="text-xs text-[#78716C]">${getItemText(item, "size")}</p>
+                    <p class="font-medium text-[#1C1917] truncate max-w-[200px] sm:max-w-xs">${escapeHtml(getItemText(item, "name"))}</p>
+                    <p class="text-xs text-[#78716C]">${escapeHtml(getItemText(item, "size"))}</p>
                   </div>
                 </div>
               </td>
@@ -2960,21 +3002,21 @@
               </td>
               <td class="py-3 px-4 font-medium text-[#1C1917]">${formatPrice(item.price)}</td>
               <td class="py-3 px-4 hidden md:table-cell">
-                <button type="button" data-admin-toggle-stock="${item.id}" class="px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${inStock ? "bg-[#EBF2EE] text-[#3A6351]" : "bg-[#EFECE6] text-[#78716C]"}">
+                <button type="button" data-admin-toggle-stock="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${inStock ? "bg-[#EBF2EE] text-[#3A6351]" : "bg-[#EFECE6] text-[#78716C]"}">
                   ${inStock ? t("inStock") : t("outOfStock")}
                 </button>
               </td>
               <td class="py-3 px-4 hidden md:table-cell">
-                <button type="button" data-admin-toggle-featured="${item.id}" class="px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${item.featured ? "bg-[#F5EDE8] text-[#8C4A32]" : "bg-[#FAF8F5] text-[#A8A29E]"}">
+                <button type="button" data-admin-toggle-featured="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${item.featured ? "bg-[#F5EDE8] text-[#8C4A32]" : "bg-[#FAF8F5] text-[#A8A29E]"}">
                   ${item.featured ? t("featured") : t("standard")}
                 </button>
               </td>
               <td class="py-3 px-4 text-end">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" data-admin-edit="${item.id}" class="px-3 py-1.5 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] text-xs font-medium text-[#1C1917] transition-colors">
+                  <button type="button" data-admin-edit="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-full border border-[#E8E4DC] hover:border-[#1C1917] text-xs font-medium text-[#1C1917] transition-colors">
                     ${t("edit")}
                   </button>
-                  <button type="button" data-admin-delete="${item.id}" class="p-1.5 rounded-full border border-[#E8E4DC] hover:border-[#991B1B] hover:text-[#991B1B] text-[#78716C] transition-colors" aria-label="Remove item">
+                  <button type="button" data-admin-delete="${escapeHtml(item.id)}" class="p-1.5 rounded-full border border-[#E8E4DC] hover:border-[#991B1B] hover:text-[#991B1B] text-[#78716C] transition-colors" aria-label="Remove item">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -2991,7 +3033,7 @@
         const box = document.getElementById("admin-image-preview");
         const clearBtn = document.getElementById("admin-clear-image-btn");
         if (src) {
-          box.innerHTML = `<img src="${src}" alt="Preview" class="w-full h-full object-cover" />`;
+          box.innerHTML = `<img src="${escapeHtml(safeImageUrl(src))}" alt="Preview" class="w-full h-full object-cover" />`;
           clearBtn.classList.remove("hidden");
         } else {
           box.innerHTML = `<i data-lucide="image" class="w-5 h-5"></i>`;
@@ -3672,15 +3714,15 @@
                 .join("");
               return `
             <tr class="hover:bg-[#FAF8F5]/70">
-              <td class="py-3 px-4 font-mono text-xs text-[#1C1917]">${ord.id}</td>
+              <td class="py-3 px-4 font-mono text-xs text-[#1C1917]">${escapeHtml(ord.id)}</td>
               <td class="py-3 px-4">
-                <p class="font-medium text-[#1C1917]">${ord.customerName}</p>
-                <p class="text-xs text-[#78716C]" dir="ltr">${ord.customerPhone}</p>
+                <p class="font-medium text-[#1C1917]">${escapeHtml(ord.customerName)}</p>
+                <p class="text-xs text-[#78716C]" dir="ltr">${escapeHtml(ord.customerPhone)}</p>
               </td>
-              <td class="py-3 px-4 hidden md:table-cell text-xs text-[#57534E] max-w-xs truncate">${summary}</td>
+              <td class="py-3 px-4 hidden md:table-cell text-xs text-[#57534E] max-w-xs truncate">${escapeHtml(summary)}</td>
               <td class="py-3 px-4 font-medium text-[#1C1917]">${formatPrice(ord.total || 0)}</td>
               <td class="py-3 px-4">
-                <select data-order-status="${ord.id}" class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E8E4DC] text-xs font-medium text-[#1C1917]">
+                <select data-order-status="${escapeHtml(ord.id)}" class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E8E4DC] text-xs font-medium text-[#1C1917]">
                   ${options}
                 </select>
               </td>
@@ -3689,7 +3731,7 @@
             })
             .join("");
         } catch (err) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-[#991B1B]">${err.message}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-[#991B1B]">${escapeHtml(err.message)}</td></tr>`;
         }
       }
 
@@ -3831,7 +3873,7 @@
             </span>
             <div>
               <h3 class="text-base font-semibold text-[#1C1917]">Demo Card Checkout</h3>
-              <p class="text-xs text-[#78716C]">Order ${order.id}</p>
+              <p class="text-xs text-[#78716C]">Order ${escapeHtml(order.id)}</p>
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E8E4DC] flex items-center justify-between text-sm">
@@ -3877,7 +3919,7 @@
                   }),
                 });
                 modal.classList.add("hidden");
-                showToast(`Payment failed for ${order.id}`);
+                showToast(`Payment failed for ${escapeHtml(order.id)}`);
                 if (API.adminToken) loadOrdersFromApi();
               } catch (err) {
                 showToast(err.message);
@@ -3891,7 +3933,7 @@
               <i data-lucide="check-circle-2" class="w-6 h-6"></i>
             </div>
             <h3 class="text-lg font-semibold text-[#1C1917]">${isPaid ? "Payment Confirmed" : "Order Received"}</h3>
-            <p class="text-xs font-mono text-[#78716C]">${order.id}</p>
+            <p class="text-xs font-mono text-[#78716C]">${escapeHtml(order.id)}</p>
             <p class="text-sm text-[#57534E] pt-1">
               ${isPaid ? `Paid ${formatPrice(order.total)}. The shop will prepare your items shortly.` : `Estimated total ${formatPrice(order.total)}. Pay when you pick up in-store.`}
             </p>
